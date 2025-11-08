@@ -1,0 +1,1034 @@
+-- EcstazyHook (modded by hityka)
+-- Roblox ESP Script with Rayfield UI Library - ESP ONLY
+-- Made for mobile devices with comprehensive ESP features
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+print("═══════════════════════════════════════")
+print("🎮 EcstazyHook (modded by hityka)")
+print("📜 Script is starting, please wait...")
+print("═══════════════════════════════════════")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+-- ESP Storage
+local ESPFolder = Instance.new("Folder")
+ESPFolder.Name = "ESP_Folder"
+ESPFolder.Parent = game:GetService("CoreGui")
+
+-- Configuration - ALL START OFF
+local ESPConfig = {
+    Enabled = false,
+    BoxESP = false,
+    TracerESP = false,
+    NameESP = false,
+    DistanceESP = false,
+    HealthESP = false,
+    ToolESP = false,
+    Chams = false,
+    GlowESP = false,
+    SkeletonESP = false,
+    
+    BoxColor = Color3.fromRGB(255, 255, 255),
+    TracerColor = Color3.fromRGB(255, 255, 255),
+    NameColor = Color3.fromRGB(255, 255, 255),
+    HealthColor = Color3.fromRGB(0, 255, 0),
+    MaxDistance = 1000,
+    
+    TeamCheck = false,
+    UseTeamColor = false,
+    
+    ChamColor = Color3.fromRGB(255, 0, 0),
+    ChamTransparency = 0.5,
+    GlowColor = Color3.fromRGB(255, 255, 0),
+    GlowIntensity = 5
+}
+
+-- Auto Aim Configuration - START OFF
+local AimbotConfig = {
+    Enabled = false,
+    TeamCheck = false,
+    FOV = 50,
+    Smoothness = 0.1
+}
+
+-- Player ESP Data Storage
+local PlayerESPData = {}
+
+-- Auto Aim Variables
+local CurrentTarget = nil
+local AimingConnection = nil
+local FOVCircle = nil
+
+-- Safe Rayfield Library Load
+print("📦 Loading Rayfield UI Library...")
+local Rayfield
+local success, error = pcall(function()
+    Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end)
+
+if not success or not Rayfield then
+    warn("❌ Rayfield failed to load: " .. tostring(error))
+    return
+end
+
+print("✅ Rayfield loaded successfully!")
+
+-- Create Window
+print("🪟 Creating EcstazyHook interface...")
+local Window = Rayfield:CreateWindow({
+    Name = "EcstazyHook (modded by hityka)",
+    LoadingTitle = "EcstazyHook Initializing...",
+    LoadingSubtitle = "Premium ESP Suite - modded by hityka",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "EcstazyHook",
+        FileName = "Config"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "noinvite",
+        RememberJoins = true
+    },
+    KeySystem = false,
+})
+
+-- Single Tab for All ESP Functions
+local ESPTab = Window:CreateTab("ESP Controls", 4483362458)
+
+-- Master Controls Section
+local MasterSection = ESPTab:CreateSection("🎮 Master Controls")
+
+local MasterToggle = ESPTab:CreateToggle({
+    Name = "Enable All ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "EnableAllESP",
+    Callback = function(Value)
+        ESPConfig.Enabled = Value
+        if not Value then
+            ClearAllESP()
+        else
+            wait(0.5)
+            UpdateAllESP()
+        end
+    end,
+})
+
+local RefreshButton = ESPTab:CreateButton({
+    Name = "Refresh ESP",
+    Callback = function()
+        ClearAllESP()
+        if ESPConfig.Enabled then
+            wait(0.5)
+            UpdateAllESP()
+        end
+    end,
+})
+
+-- Visual ESP Section
+local VisualSection = ESPTab:CreateSection("👁️ Visual ESP")
+
+local BoxToggle = ESPTab:CreateToggle({
+    Name = "Box ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "BoxESP",
+    Callback = function(Value)
+        ESPConfig.BoxESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local TracerToggle = ESPTab:CreateToggle({
+    Name = "Tracer ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "TracerESP",
+    Callback = function(Value)
+        ESPConfig.TracerESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local NameToggle = ESPTab:CreateToggle({
+    Name = "Name ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "NameESP",
+    Callback = function(Value)
+        ESPConfig.NameESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local DistanceToggle = ESPTab:CreateToggle({
+    Name = "Distance ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "DistanceESP",
+    Callback = function(Value)
+        ESPConfig.DistanceESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local HealthToggle = ESPTab:CreateToggle({
+    Name = "Health ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "HealthESP",
+    Callback = function(Value)
+        ESPConfig.HealthESP = Value
+        UpdateAllESP()
+    end,
+})
+
+-- Advanced ESP Section
+local AdvancedSection = ESPTab:CreateSection("⚡ Advanced ESP")
+
+local ChamsToggle = ESPTab:CreateToggle({
+    Name = "Wall Chams",
+    CurrentValue = false, -- START OFF
+    Flag = "ChamsESP",
+    Callback = function(Value)
+        ESPConfig.Chams = Value
+        UpdateAllESP()
+    end,
+})
+
+local GlowToggle = ESPTab:CreateToggle({
+    Name = "Glow ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "GlowESP",
+    Callback = function(Value)
+        ESPConfig.GlowESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local SkeletonToggle = ESPTab:CreateToggle({
+    Name = "Skeleton ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "SkeletonESP",
+    Callback = function(Value)
+        ESPConfig.SkeletonESP = Value
+        UpdateAllESP()
+    end,
+})
+
+local ToolToggle = ESPTab:CreateToggle({
+    Name = "Tool ESP",
+    CurrentValue = false, -- START OFF
+    Flag = "ToolESP",
+    Callback = function(Value)
+        ESPConfig.ToolESP = Value
+        UpdateAllESP()
+    end,
+})
+
+-- Color Settings Section
+local ColorSection = ESPTab:CreateSection("🎨 Color Settings")
+
+local BoxColorPicker = ESPTab:CreateColorPicker({
+    Name = "Box Color",
+    Color = Color3.fromRGB(255, 255, 255),
+    Flag = "BoxColor",
+    Callback = function(Value)
+        ESPConfig.BoxColor = Value
+        UpdateAllESP()
+    end
+})
+
+local TracerColorPicker = ESPTab:CreateColorPicker({
+    Name = "Tracer Color",
+    Color = Color3.fromRGB(255, 255, 255),
+    Flag = "TracerColor",
+    Callback = function(Value)
+        ESPConfig.TracerColor = Value
+        UpdateAllESP()
+    end
+})
+
+local NameColorPicker = ESPTab:CreateColorPicker({
+    Name = "Name Color",
+    Color = Color3.fromRGB(255, 255, 255),
+    Flag = "NameColor",
+    Callback = function(Value)
+        ESPConfig.NameColor = Value
+        UpdateAllESP()
+    end
+})
+
+local ChamsColorPicker = ESPTab:CreateColorPicker({
+    Name = "Chams Color",
+    Color = Color3.fromRGB(255, 0, 0),
+    Flag = "ChamsColor",
+    Callback = function(Value)
+        ESPConfig.ChamColor = Value
+        UpdateAllESP()
+    end
+})
+
+local GlowColorPicker = ESPTab:CreateColorPicker({
+    Name = "Glow Color",
+    Color = Color3.fromRGB(255, 255, 0),
+    Flag = "GlowColor",
+    Callback = function(Value)
+        ESPConfig.GlowColor = Value
+        UpdateAllESP()
+    end
+})
+
+-- Player Settings Section
+local PlayerSection = ESPTab:CreateSection("👥 Player Settings")
+
+local TeamCheckToggle = ESPTab:CreateToggle({
+    Name = "Team Check",
+    CurrentValue = false, -- START OFF
+    Flag = "TeamCheck",
+    Callback = function(Value)
+        ESPConfig.TeamCheck = Value
+        UpdateAllESP()
+    end,
+})
+
+local TeamColorToggle = ESPTab:CreateToggle({
+    Name = "Use Team Color",
+    CurrentValue = false, -- START OFF
+    Flag = "UseTeamColor",
+    Callback = function(Value)
+        ESPConfig.UseTeamColor = Value
+        UpdateAllESP()
+    end,
+})
+
+local DistanceSlider = ESPTab:CreateSlider({
+    Name = "Max Distance",
+    Range = {0, 5000},
+    Increment = 50,
+    Suffix = "studs",
+    CurrentValue = 1000,
+    Flag = "MaxDistance",
+    Callback = function(Value)
+        ESPConfig.MaxDistance = Value
+        UpdateAllESP()
+    end,
+})
+
+-- AUTO AIM TAB
+local AimbotTab = Window:CreateTab("Auto Aim", 4483362458)
+
+-- Auto Aim Section
+local AimbotSection = AimbotTab:CreateSection("🎯 Auto Aim Controls")
+
+local AimbotToggle = AimbotTab:CreateToggle({
+    Name = "Enable Auto Aim",
+    CurrentValue = false, -- START OFF
+    Flag = "AimbotEnabled",
+    Callback = function(Value)
+        AimbotConfig.Enabled = Value
+        if Value then
+            StartAimbot()
+        else
+            StopAimbot()
+        end
+    end,
+})
+
+local AimbotTeamCheck = AimbotTab:CreateToggle({
+    Name = "Team Check",
+    CurrentValue = false, -- START OFF
+    Flag = "AimbotTeamCheck",
+    Callback = function(Value)
+        AimbotConfig.TeamCheck = Value
+    end,
+})
+
+local FOVSlider = AimbotTab:CreateSlider({
+    Name = "Aim FOV",
+    Range = {1, 360},
+    Increment = 1,
+    Suffix = "°",
+    CurrentValue = 50,
+    Flag = "AimFOV",
+    Callback = function(Value)
+        AimbotConfig.FOV = Value
+        UpdateFOVCircle()
+    end,
+})
+
+-- Enhanced Smooth Aim Settings
+local SmoothnessSlider = AimbotTab:CreateSlider({
+    Name = "Aim Smoothness",
+    Range = {0.01, 1.0},
+    Increment = 0.01,
+    Suffix = "smooth",
+    CurrentValue = 0.1,
+    Flag = "AimSmoothness",
+    Callback = function(Value)
+        AimbotConfig.Smoothness = Value
+    end,
+})
+
+local SmoothnessLabel = AimbotTab:CreateLabel("Lower = Smoother, Higher = Snappier")
+
+-- ESP Functions
+function IsValidPlayer(player)
+    if not player then return false end
+    if player == LocalPlayer then return false end
+    if not player.Character then return false end
+    
+    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+    local root = player.Character:FindFirstChild("HumanoidRootPart")
+    
+    return humanoid and root and humanoid.Health > 0
+end
+
+function IsTeamMate(player)
+    if not ESPConfig.TeamCheck then return false end
+    if not player.Team or not LocalPlayer.Team then return false end
+    return player.Team == LocalPlayer.Team
+end
+
+function GetTeamColor(player)
+    if ESPConfig.UseTeamColor and player.Team then
+        return player.TeamColor.Color
+    end
+    return ESPConfig.BoxColor
+end
+
+function CalculateDistance(player)
+    if not LocalPlayer.Character then return 9999 end
+    local localRoot = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    local playerRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    
+    if not localRoot or not playerRoot then return 9999 end
+    
+    return (playerRoot.Position - localRoot.Position).Magnitude
+end
+
+function GetPlayerBoundingBox(character)
+    if not character then return nil, nil end
+    
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return nil, nil end
+    
+    local minX, minY, minZ = math.huge, math.huge, math.huge
+    local maxX, maxY, maxZ = -math.huge, -math.huge, -math.huge
+    
+    for _, part in pairs(character:GetChildren()) do
+        if part:IsA("BasePart") and part ~= root then
+            local cf = part.CFrame
+            local size = part.Size
+            local corners = {
+                cf * CFrame.new(size.X/2, size.Y/2, size.Z/2),
+                cf * CFrame.new(-size.X/2, size.Y/2, size.Z/2),
+                cf * CFrame.new(size.X/2, -size.Y/2, size.Z/2),
+                cf * CFrame.new(-size.X/2, -size.Y/2, size.Z/2),
+                cf * CFrame.new(size.X/2, size.Y/2, -size.Z/2),
+                cf * CFrame.new(-size.X/2, size.Y/2, -size.Z/2),
+                cf * CFrame.new(size.X/2, -size.Y/2, -size.Z/2),
+                cf * CFrame.new(-size.X/2, -size.Y/2, -size.Z/2)
+            }
+            
+            for _, corner in pairs(corners) do
+                local pos = corner.Position
+                minX = math.min(minX, pos.X)
+                minY = math.min(minY, pos.Y)
+                minZ = math.min(minZ, pos.Z)
+                maxX = math.max(maxX, pos.X)
+                maxY = math.max(maxY, pos.Y)
+                maxZ = math.max(maxZ, pos.Z)
+            end
+        end
+    end
+    
+    if minX == math.huge then
+        return root.Position - Vector3.new(2, 3, 2), root.Position + Vector3.new(2, 5, 2)
+    end
+    
+    return Vector3.new(minX, minY, minZ), Vector3.new(maxX, maxY, maxZ)
+end
+
+function WorldToViewportBox(min3D, max3D)
+    local points = {}
+    
+    local corners = {
+        Vector3.new(min3D.X, min3D.Y, min3D.Z),
+        Vector3.new(max3D.X, min3D.Y, min3D.Z),
+        Vector3.new(min3D.X, max3D.Y, min3D.Z),
+        Vector3.new(max3D.X, max3D.Y, min3D.Z),
+        Vector3.new(min3D.X, min3D.Y, max3D.Z),
+        Vector3.new(max3D.X, min3D.Y, max3D.Z),
+        Vector3.new(min3D.X, max3D.Y, max3D.Z),
+        Vector3.new(max3D.X, max3D.Y, max3D.Z)
+    }
+    
+    local minX, minY = math.huge, math.huge
+    local maxX, maxY = -math.huge, -math.huge
+    local anyOnScreen = false
+    
+    for _, corner in pairs(corners) do
+        local screenPoint, onScreen = Camera:WorldToViewportPoint(corner)
+        if onScreen then
+            anyOnScreen = true
+            minX = math.min(minX, screenPoint.X)
+            minY = math.min(minY, screenPoint.Y)
+            maxX = math.max(maxX, screenPoint.X)
+            maxY = math.max(maxY, screenPoint.Y)
+        end
+    end
+    
+    if not anyOnScreen then
+        return nil, nil, nil, nil
+    end
+    
+    return minX, minY, maxX, maxY
+end
+
+function SafeCreateDrawing(type, properties)
+    local success, drawing = pcall(function()
+        local newDrawing = Drawing.new(type)
+        if properties then
+            for property, value in pairs(properties) do
+                pcall(function()
+                    newDrawing[property] = value
+                end)
+            end
+        end
+        return newDrawing
+    end)
+    
+    return success and drawing or nil
+end
+
+function CreateESP(player)
+    if PlayerESPData[player] then
+        CleanupESP(player)
+    end
+    
+    local espData = {
+        Drawings = {},
+        Connections = {},
+        ChamParts = {}
+    }
+    
+    PlayerESPData[player] = espData
+    
+    -- Box ESP
+    espData.Drawings.Box = SafeCreateDrawing("Square", {
+        Visible = false,
+        Color = GetTeamColor(player),
+        Thickness = 2,
+        Filled = false,
+        ZIndex = 1
+    })
+    
+    -- Tracer
+    espData.Drawings.Tracer = SafeCreateDrawing("Line", {
+        Visible = false,
+        Color = ESPConfig.TracerColor,
+        Thickness = 2,
+        ZIndex = 1
+    })
+    
+    -- Name Label
+    espData.Drawings.NameLabel = SafeCreateDrawing("Text", {
+        Visible = false,
+        Color = ESPConfig.NameColor,
+        Size = 16,
+        Center = true,
+        Outline = true,
+        Text = player.Name,
+        ZIndex = 2
+    })
+    
+    -- Distance Label
+    espData.Drawings.DistanceLabel = SafeCreateDrawing("Text", {
+        Visible = false,
+        Color = Color3.fromRGB(255, 255, 255),
+        Size = 14,
+        Center = true,
+        Outline = true,
+        ZIndex = 2
+    })
+    
+    -- Health Label
+    espData.Drawings.HealthLabel = SafeCreateDrawing("Text", {
+        Visible = false,
+        Color = ESPConfig.HealthColor,
+        Size = 14,
+        Center = true,
+        Outline = true,
+        ZIndex = 2
+    })
+    
+    -- Tool Label
+    espData.Drawings.ToolLabel = SafeCreateDrawing("Text", {
+        Visible = false,
+        Color = Color3.fromRGB(255, 165, 0),
+        Size = 14,
+        Center = true,
+        Outline = true,
+        ZIndex = 2
+    })
+    
+    return espData
+end
+
+function UpdateESP(player, espData)
+    if not ESPConfig.Enabled or not IsValidPlayer(player) then
+        HideESP(espData)
+        return
+    end
+    
+    if IsTeamMate(player) then
+        HideESP(espData)
+        return
+    end
+    
+    local distance = CalculateDistance(player)
+    if distance > ESPConfig.MaxDistance then
+        HideESP(espData)
+        return
+    end
+    
+    local character = player.Character
+    local root = character:FindFirstChild("HumanoidRootPart")
+    
+    if not root then
+        HideESP(espData)
+        return
+    end
+    
+    -- Update Box ESP with proper player size
+    if ESPConfig.BoxESP and espData.Drawings.Box then
+        local min3D, max3D = GetPlayerBoundingBox(character)
+        
+        if min3D and max3D then
+            local minX, minY, maxX, maxY = WorldToViewportBox(min3D, max3D)
+            
+            if minX and maxX then
+                local width = maxX - minX
+                local height = maxY - minY
+                
+                width = math.max(10, math.min(width, 200))
+                height = math.max(20, math.min(height, 300))
+                
+                espData.Drawings.Box.Size = Vector2.new(width, height)
+                espData.Drawings.Box.Position = Vector2.new(minX, minY)
+                espData.Drawings.Box.Color = GetTeamColor(player)
+                espData.Drawings.Box.Visible = true
+            else
+                local screenPoint, onScreen = Camera:WorldToViewportPoint(root.Position)
+                if onScreen then
+                    local scale = math.clamp(1000 / screenPoint.Z, 0.3, 2.0)
+                    local width = 40 * scale
+                    local height = 80 * scale
+                    
+                    espData.Drawings.Box.Size = Vector2.new(width, height)
+                    espData.Drawings.Box.Position = Vector2.new(screenPoint.X - width/2, screenPoint.Y - height/2)
+                    espData.Drawings.Box.Color = GetTeamColor(player)
+                    espData.Drawings.Box.Visible = true
+                else
+                    espData.Drawings.Box.Visible = false
+                end
+            end
+        else
+            local screenPoint, onScreen = Camera:WorldToViewportPoint(root.Position)
+            if onScreen then
+                local scale = math.clamp(800 / screenPoint.Z, 0.4, 1.5)
+                local width = 35 * scale
+                local height = 75 * scale
+                
+                espData.Drawings.Box.Size = Vector2.new(width, height)
+                espData.Drawings.Box.Position = Vector2.new(screenPoint.X - width/2, screenPoint.Y - height/2)
+                espData.Drawings.Box.Color = GetTeamColor(player)
+                espData.Drawings.Box.Visible = true
+            else
+                espData.Drawings.Box.Visible = false
+            end
+        end
+    elseif espData.Drawings.Box then
+        espData.Drawings.Box.Visible = false
+    end
+    
+    -- Update other ESP elements
+    local screenPoint, onScreen = Camera:WorldToViewportPoint(root.Position)
+    
+    if not onScreen then
+        HideESP(espData)
+        return
+    end
+    
+    -- Update Tracer
+    if ESPConfig.TracerESP and espData.Drawings.Tracer then
+        espData.Drawings.Tracer.From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y)
+        espData.Drawings.Tracer.To = Vector2.new(screenPoint.X, screenPoint.Y)
+        espData.Drawings.Tracer.Color = ESPConfig.TracerColor
+        espData.Drawings.Tracer.Visible = true
+    elseif espData.Drawings.Tracer then
+        espData.Drawings.Tracer.Visible = false
+    end
+    
+    -- Text positioning
+    local textOffset = -80
+    
+    -- Update Name
+    if ESPConfig.NameESP and espData.Drawings.NameLabel then
+        espData.Drawings.NameLabel.Position = Vector2.new(screenPoint.X, screenPoint.Y + textOffset)
+        espData.Drawings.NameLabel.Visible = true
+        textOffset = textOffset + 20
+    elseif espData.Drawings.NameLabel then
+        espData.Drawings.NameLabel.Visible = false
+    end
+    
+    -- Update Distance
+    if ESPConfig.DistanceESP and espData.Drawings.DistanceLabel then
+        espData.Drawings.DistanceLabel.Text = string.format("[%d studs]", math.floor(distance))
+        espData.Drawings.DistanceLabel.Position = Vector2.new(screenPoint.X, screenPoint.Y + textOffset)
+        espData.Drawings.DistanceLabel.Visible = true
+        textOffset = textOffset + 20
+    elseif espData.Drawings.DistanceLabel then
+        espData.Drawings.DistanceLabel.Visible = false
+    end
+    
+    -- Update Health
+    if ESPConfig.HealthESP and espData.Drawings.HealthLabel then
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            local health = math.floor(humanoid.Health)
+            local maxHealth = math.floor(humanoid.MaxHealth)
+            espData.Drawings.HealthLabel.Text = string.format("HP: %d/%d", health, maxHealth)
+            espData.Drawings.HealthLabel.Position = Vector2.new(screenPoint.X, screenPoint.Y + textOffset)
+            espData.Drawings.HealthLabel.Color = Color3.fromRGB(
+                255 * (1 - health/maxHealth), 
+                255 * (health/maxHealth), 
+                0
+            )
+            espData.Drawings.HealthLabel.Visible = true
+            textOffset = textOffset + 20
+        end
+    elseif espData.Drawings.HealthLabel then
+        espData.Drawings.HealthLabel.Visible = false
+    end
+    
+    -- Update Tool
+    if ESPConfig.ToolESP and espData.Drawings.ToolLabel then
+        local tool = character:FindFirstChildOfClass("Tool")
+        if tool then
+            espData.Drawings.ToolLabel.Text = "Tool: " .. tool.Name
+            espData.Drawings.ToolLabel.Position = Vector2.new(screenPoint.X, screenPoint.Y + textOffset)
+            espData.Drawings.ToolLabel.Visible = true
+        else
+            espData.Drawings.ToolLabel.Visible = false
+        end
+    elseif espData.Drawings.ToolLabel then
+        espData.Drawings.ToolLabel.Visible = false
+    end
+end
+
+function HideESP(espData)
+    if not espData or not espData.Drawings then return end
+    
+    for _, drawing in pairs(espData.Drawings) do
+        if drawing and typeof(drawing.Visible) == "boolean" then
+            pcall(function()
+                drawing.Visible = false
+            end)
+        end
+    end
+end
+
+function CleanupESP(player)
+    local espData = PlayerESPData[player]
+    if not espData then return end
+    
+    if espData.Drawings then
+        for name, drawing in pairs(espData.Drawings) do
+            if drawing and drawing.Remove then
+                pcall(function()
+                    drawing:Remove()
+                end)
+            end
+        end
+    end
+    
+    if espData.ChamParts then
+        for _, part in pairs(espData.ChamParts) do
+            if part and part.Parent then
+                pcall(function()
+                    part:Destroy()
+                end)
+            end
+        end
+    end
+    
+    if espData.Connections then
+        for _, connection in pairs(espData.Connections) do
+            if connection then
+                pcall(function()
+                    connection:Disconnect()
+                end)
+            end
+        end
+    end
+    
+    PlayerESPData[player] = nil
+end
+
+function ClearAllESP()
+    for player, espData in pairs(PlayerESPData) do
+        CleanupESP(player)
+    end
+    PlayerESPData = {}
+end
+
+function UpdateAllESP()
+    ClearAllESP()
+    
+    if not ESPConfig.Enabled then return end
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if IsValidPlayer(player) then
+            local espData = CreateESP(player)
+            
+            local connection
+            connection = RunService.RenderStepped:Connect(function()
+                if not PlayerESPData[player] or not ESPConfig.Enabled then
+                    if connection then
+                        connection:Disconnect()
+                    end
+                    return
+                end
+                
+                if IsValidPlayer(player) then
+                    UpdateESP(player, espData)
+                else
+                    HideESP(espData)
+                end
+            end)
+            
+            if espData.Connections then
+                table.insert(espData.Connections, connection)
+            end
+        end
+    end
+end
+
+-- AUTO AIM FUNCTIONS
+function IsValidAimTarget(player)
+    if not player then return false end
+    if player == LocalPlayer then return false end
+    if not player.Character then return false end
+    
+    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+    local head = player.Character:FindFirstChild("Head")
+    
+    return humanoid and head and humanoid.Health > 0
+end
+
+function IsAimTeamMate(player)
+    if not AimbotConfig.TeamCheck then return false end
+    if not player.Team or not LocalPlayer.Team then return false end
+    return player.Team == LocalPlayer.Team
+end
+
+function GetClosestPlayerToCenter()
+    local closestPlayer = nil
+    local closestDistance = AimbotConfig.FOV
+    local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if IsValidAimTarget(player) and not IsAimTeamMate(player) then
+            local character = player.Character
+            local head = character:FindFirstChild("Head")
+            
+            if head then
+                local screenPoint, onScreen = Camera:WorldToViewportPoint(head.Position)
+                
+                if onScreen then
+                    local screenPos = Vector2.new(screenPoint.X, screenPoint.Y)
+                    local distance = (screenPos - screenCenter).Magnitude
+                    
+                    if distance <= closestDistance then
+                        closestDistance = distance
+                        closestPlayer = player
+                    end
+                end
+            end
+        end
+    end
+    
+    return closestPlayer
+end
+
+-- ENHANCED SMOOTH AIM FUNCTION - ALWAYS AIM AT HEAD
+function SmoothAim(targetPosition)
+    if not LocalPlayer.Character then return end
+    
+    local camera = Workspace.CurrentCamera
+    local currentCFrame = camera.CFrame
+    
+    -- Calculate direction to target
+    local direction = (targetPosition - currentCFrame.Position).Unit
+    
+    -- Create new CFrame looking at target
+    local targetCFrame = CFrame.new(currentCFrame.Position, currentCFrame.Position + direction)
+    
+    -- Enhanced exponential smoothing
+    local smoothness = math.clamp(AimbotConfig.Smoothness, 0.01, 1.0)
+    
+    -- Exponential smoothing (recommended for natural feel)
+    local currentLook = currentCFrame.LookVector
+    local targetLook = direction
+    local smoothedLook = (currentLook + (targetLook - currentLook) * smoothness).Unit
+    
+    local smoothedCFrame = CFrame.new(currentCFrame.Position, currentCFrame.Position + smoothedLook)
+    
+    -- Apply the smoothed camera rotation
+    camera.CFrame = smoothedCFrame
+end
+
+function UpdateFOVCircle()
+    if FOVCircle then
+        FOVCircle.Visible = AimbotConfig.Enabled
+        FOVCircle.Radius = AimbotConfig.FOV
+        FOVCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    end
+end
+
+function StartAimbot()
+    if AimingConnection then
+        AimingConnection:Disconnect()
+    end
+    
+    -- Create FOV circle
+    if not FOVCircle then
+        FOVCircle = SafeCreateDrawing("Circle", {
+            Visible = AimbotConfig.Enabled,
+            Color = Color3.fromRGB(255, 255, 255),
+            Thickness = 1,
+            NumSides = 64,
+            Radius = AimbotConfig.FOV,
+            Filled = false,
+            ZIndex = 999
+        })
+    end
+    
+    AimingConnection = RunService.RenderStepped:Connect(function()
+        if not AimbotConfig.Enabled then return end
+        
+        -- Update FOV circle
+        UpdateFOVCircle()
+        
+        CurrentTarget = GetClosestPlayerToCenter()
+        
+        if CurrentTarget and IsValidAimTarget(CurrentTarget) then
+            local character = CurrentTarget.Character
+            local head = character:FindFirstChild("Head")
+            
+            if head then
+                SmoothAim(head.Position)  -- Always aim at head
+            end
+        else
+            CurrentTarget = nil
+        end
+    end)
+end
+
+function StopAimbot()
+    if AimingConnection then
+        AimingConnection:Disconnect()
+        AimingConnection = nil
+    end
+    
+    if FOVCircle then
+        FOVCircle.Visible = false
+    end
+    
+    CurrentTarget = nil
+end
+
+-- Player Connection Handling
+local function SetupPlayer(player)
+    local function characterAdded(character)
+        if character then
+            local humanoid = character:WaitForChild("Humanoid", 5)
+            if humanoid and ESPConfig.Enabled then
+                wait(1)
+                UpdateAllESP()
+            end
+        end
+    end
+    
+    if player.Character then
+        characterAdded(player.Character)
+    end
+    
+    player.CharacterAdded:Connect(characterAdded)
+    
+    player.CharacterRemoving:Connect(function()
+        if PlayerESPData[player] then
+            HideESP(PlayerESPData[player])
+        end
+    end)
+end
+
+for _, player in pairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer then
+        SetupPlayer(player)
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    SetupPlayer(player)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    CleanupESP(player)
+end)
+
+-- Cleanup
+LocalPlayer.OnTeleport:Connect(function(state)
+    if state == Enum.TeleportState.Started then
+        ClearAllESP()
+        StopAimbot()
+        if FOVCircle then
+            pcall(function()
+                FOVCircle:Remove()
+            end)
+        end
+        if Rayfield then
+            pcall(function()
+                Rayfield:Destroy()
+            end)
+        end
+    end
+end)
+
+-- Final initialization message
+print("✅ EcstazyHook fully loaded!")
+print("🎮 All features start OFF - Enable what you need")
+print("📱 Optimized for mobile devices")
+print("🔧 Modded by hityka")
+print("🎯 Auto Aim always targets HEAD!")
+print("═══════════════════════════════════════")
+
+-- Mobile Optimization
+if UserInputService.TouchEnabled then
+    Rayfield:Notify({
+        Title = "EcstazyHook - Mobile Mode",
+        Content = "Premium ESP Suite optimized for mobile!",
+        Duration = 3,
+        Image = 4483362458
+    })
+end
+
+Rayfield:Notify({
+    Title = "EcstazyHook Loaded Successfully!",
+    Content = "All features start OFF - Auto Aim always targets head!",
+    Duration = 5,
+    Image = 4483362458
+})
+
+warn("🎮 EcstazyHook (modded by hityka) - READY FOR USE!")
